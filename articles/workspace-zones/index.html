@@ -1,0 +1,269 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code съедал мои лимиты. Я разложил воркспейс по задачам, и агент стал читать в 3 раза меньше</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Onest:wght@700;800&display=swap" rel="stylesheet">
+<style>:root{--violet:#824EF9;--ink:#111;--gray:#45454a;--line:#ceced2}
+*{box-sizing:border-box}p,li,h1,h2,h3{overflow-wrap:break-word}
+a:focus-visible,button:focus-visible,pre:focus-visible{outline:3px solid #111;outline-offset:3px}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.55 Inter,system-ui,sans-serif;color:var(--ink);background:#fff;background-image:linear-gradient(#e8e8eb 1px,transparent 1px),linear-gradient(90deg,#e8e8eb 1px,transparent 1px);background-size:48px 48px}
+.wrap{max-width:880px;margin:0 auto;padding:28px 16px 80px}
+h1,h2,h3{font-family:Onest,Inter,sans-serif;letter-spacing:-.03em;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,50px);margin:12px 0 18px;font-weight:800}
+h1 mark{background:linear-gradient(transparent 55%,#d9c9ff 55%);color:inherit;padding:0 2px}
+h2{font-size:clamp(24px,4vw,34px);margin:0 0 16px;font-weight:800}
+h2:after{content:'';display:block;width:64px;height:5px;background:var(--violet);margin-top:12px;transform:rotate(-1deg)}
+h3{font-size:20px;margin:4px 0 8px}
+.hero,.block{background:#fff;border:1px solid var(--line);padding:24px 22px;margin:22px 0}
+.hero{border-top:4px solid var(--violet)}
+.note{display:inline-block;border:1px dashed #999;padding:4px 10px;font-size:14px;color:#555;transform:rotate(-1.5deg);background:#fff}
+.lead{font-size:18px;margin:0 0 4px;max-width:65ch;text-wrap:pretty}
+p,li{text-wrap:pretty}ul,ol{padding-left:22px}li{margin:6px 0}
+code{font:14px ui-monospace,Menlo,Consolas,monospace;background:#f1eefb;padding:1px 5px}
+a{color:#4e259e}
+.small{font-size:14px;color:var(--gray)}
+.cta{display:block;background:var(--violet);color:#fff;font:700 17px/1.4 Onest,Inter,sans-serif;padding:15px 17px;text-decoration:none;box-shadow:4px 4px 0 #111;margin-top:20px;text-align:center}
+.cta:hover{background:#6c38da}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}
+.stat div{border:1px solid #bdbdc4;box-shadow:4px 4px 0 #eeedf2;padding:12px 14px;background:#fff}
+.stat b{display:block;font:800 34px/1.1 Onest,Inter,sans-serif;color:var(--violet)}
+.stat span{font-size:14px;color:var(--gray)}
+.chart{border:1px solid #bdbdc4;background:#fff;padding:14px;margin:16px 0}
+.legend{font-size:13px;font-weight:600;margin-bottom:10px}
+.legend i{display:inline-block;width:14px;height:14px;margin:0 6px -2px 10px}.legend i:first-child{margin-left:0}
+.was{background:#e0475a}.now{background:var(--violet)}
+.row{margin:12px 0}.rn{font-weight:600;font-size:15px;margin-bottom:4px}
+.bars{position:relative}
+.line{display:flex;align-items:center;gap:8px;margin-bottom:4px}.bar{height:24px;flex:none}
+.val{font:700 14px Inter,sans-serif;white-space:normal}.val small{font-size:14px;font-weight:400}
+.nowt{color:#4e259e}
+.sch{margin-top:30px}
+.scheme{display:grid;grid-template-columns:1fr 40px 1.5fr;gap:10px;align-items:start;margin-top:10px}
+.before,.after{border:1px solid #bdbdc4;background:#fff;padding:14px;box-shadow:5px 5px 0 #eeedf2;position:relative}
+.after{border-color:#111}
+.tag{display:inline-block;background:#111;color:#fff;font:700 13px Onest,sans-serif;padding:2px 8px;margin-bottom:10px}
+.dump{display:flex;flex-wrap:wrap;gap:6px}
+.dump span{border:1px solid #e0475a;background:#fff6f6;font-size:13px;padding:3px 7px}
+.dump span:nth-child(3n){transform:rotate(-2deg)}.dump span:nth-child(3n+1){transform:rotate(1.5deg)}
+.before p{font-size:14px;color:var(--gray);margin:12px 0 0}
+.arrow{font:800 36px Onest,sans-serif;color:var(--violet);align-self:center;text-align:center}
+.lvl{border:1px solid #111;padding:10px 12px;background:#f6f2ff}
+.lvl.found{background:#fff}
+.lvl b{display:block;font-family:Onest,sans-serif}.lvl span{font-size:14px;color:var(--gray)}
+.down{text-align:center;color:var(--violet);font-weight:800;line-height:1.2;margin:2px 0}
+.zones{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.zone{border:1px solid #bdbdc4;background:#fff;padding:8px 10px;display:flex;flex-direction:column;font-size:13px}
+.zone b{font:700 15px Onest,sans-serif}.zone span{color:var(--gray)}.zone b .nw{color:inherit;font-size:inherit}.zone i{font-style:normal;color:#6b6b72;border-top:1px dashed #bdbdc4;margin-top:4px;padding-top:3px}
+.hand{font:italic 15px Georgia,serif;color:#4e259e;margin:12px 0 0;transform:rotate(-1deg)}
+.steps,.grabli{list-style:none;padding:0}
+.steps li{display:flex;gap:14px;border:1px solid #bdbdc4;box-shadow:4px 4px 0 #eeedf2;padding:14px;margin:14px 0;background:#fff}
+.sn{flex:0 0 34px;height:34px;background:#111;color:#fff;font:800 18px/34px Onest,sans-serif;text-align:center}
+.steps p{margin:0}
+.grabli li{border-left:5px solid var(--violet);background:#fff;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 14px}
+.pbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0 10px}
+.cta2{background:var(--violet);color:#fff;border:0;font:700 17px Onest,Inter,sans-serif;padding:14px 20px;min-height:48px;box-shadow:4px 4px 0 #111;cursor:pointer}
+.cta2:hover{background:#6c38da}
+#status{font-weight:600;color:#1a7a3a}
+.ptext{font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;background:#fcfbff;border:2px solid #111;padding:14px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow:auto}
+.ptext.open{max-height:none}
+.tgl{margin-top:10px;background:#fff;border:1px solid #777;padding:10px 14px;min-height:44px;font:600 15px Inter,sans-serif;cursor:pointer;color:#4e259e}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.three{margin-top:6px}
+@media(max-width:820px){.scheme{grid-template-columns:1fr}.arrow{transform:rotate(90deg);height:40px}}
+@media(max-width:640px){body{font-size:16px}.hero,.block{padding:18px 14px}.stat{grid-template-columns:1fr}.zones{grid-template-columns:1fr 1fr}.steps li{padding:12px 10px}}
+.block>:last-child{margin-bottom:0}
+.legend,.dump span,.zone,.tag{font-size:14px}.zone b{font-size:15px}
+@media(max-width:640px){.legend,.dump span,.zone,.zone span,.zone i,.tag,.val,.stat span,.small{font-size:14px}.bar{height:20px}}
+.line .val:not(.nowt){white-space:nowrap}
+
+.nw{white-space:nowrap}
+.zone.gen{grid-column:1/-1;border:1px dashed #111;background:#f6f2ff}
+.zone.gen i{border-top-color:#999}
+.gen2{margin-top:12px}
+.zones .zone:nth-child(7){grid-column:1/-1}
+</style></head><body><div class="wrap">
+<header class="hero"><span class="note">Гайд на 5 минут</span>
+<h1>Claude Code съедал мои лимиты. Я разложил воркспейс по задачам, и агент стал читать в&nbsp;<mark>3 раза меньше</mark></h1>
+<p class="lead">Гайд на 5 минут: что я сделал с рабочей папкой Claude Code, чтобы агент не тащил в контекст правила всех моих задач сразу. Работает в Claude Code и в Codex. В конце готовый промпт: отдаёте его агенту, он проводит такую же уборку у вас.</p>
+<a class="cta" href="#prompt">Сразу к промпту ↓</a></header>
+
+<section class="block"><h2>Лимиты кончались быстрее, чем хотелось</h2>
+<p>Я работаю с агентами каждый день. Рилсы, посты, воронки, уроки курса, техника. Со временем в рабочей папке накопились почти двести правил: про голос, про безопасность, про каждый формат. Каждое писалось в момент боли и клалось туда, где открыт файл.</p>
+<p>Лимиты стали таять. Я начал разбираться, куда они уходят, и понял простую вещь: дело не в моих вопросах, а в том, что агент читает до того, как начал отвечать.</p></section>
+
+<section class="block"><h2>Почему так</h2>
+<p>Представьте, что вы наняли бухгалтера. Вы спрашиваете его про один счёт, а он перед каждым ответом перечитывает весь трудовой кодекс. Работа та же, а счёт за время больше.</p>
+<p>Агент делает то же самое. В файле <code>CLAUDE.md</code> лежат все ваши правила, и он читает их целиком перед любой задачей. Просите тему для рилса, а он заодно читает правила <span class="nw">Telegram-канал</span>а, YouTube и рассылок. Плюс у вложенных папок есть свои <code>CLAUDE.md</code>, и они подтягиваются, когда агент открывает там любой файл. Каждый лишний килобайт правил съедает лимит ещё до того, как вы задали вопрос. Если у вас правила тоже лежат одной кучей, ваш агент делает ровно это же.</p></section>
+
+<section class="block"><h2>Что я сделал</h2>
+<p>Я выписал задачи, которые решаю регулярно. Получилось семь:</p>
+<ul><li>рилсы;</li><li>Threads;</li><li>YouTube;</li><li>посты в <span class="nw">Telegram-канал</span>;</li><li>воронки и <span class="nw">лид-магниты</span>;</li><li>уроки курса;</li><li>техника: сервер, боты, скрипты.</li></ul>
+<p>Под каждую задачу сделал один документ, в котором всё про эту работу: цель, кто что делает, порядок шагов, где лежат главные правила. Агент рилсов читает документ про рилсы и не знает, что у меня есть рассылки.</p>
+<p>В корневом <code>CLAUDE.md</code> теперь не свалка, а развилка: «задача про рилсы - прочитай документ про рилсы, задача про посты - документ про посты». Это таблица на семь строк.</p>
+<p>Что нужно всем задачам сразу, вынес на одну общую страницу: кто мы, голос, безопасность, как отвечать. Она одна, чтобы одно правило не лежало в пяти местах и не расходилось через месяц.</p>
+<p>Старые длинные файлы я не удалял. Они лежат в архиве, правила разложены по местам.</p>
+<h3 class="sch">Схема: как устроен воркспейс</h3>
+<div class="scheme">
+<div class="before"><div class="tag">Было: одна куча правил</div><div class="dump"><span>голос</span><span>безопасность</span><span>рилсы</span><span>посты</span><span>рассылки</span><span>воронки</span><span>уроки</span><span>YouTube</span><span>техника</span><span>формат ответа</span></div><p>Всё в одном месте. Агент читает всё.</p></div>
+<div class="arrow">→</div>
+<div class="after"><div class="tag">Стало</div>
+<div class="lvl root"><b>Корневой <code>CLAUDE.md</code></b><span>развилка: «задача про X - прочитай документ Y»</span></div>
+<div class="down">↓</div>
+<div class="zones"><div class="zone"><b>Рилсы</b></div><div class="zone"><b>Threads</b></div><div class="zone"><b>YouTube</b></div><div class="zone"><b>Посты в <span class="nw">Telegram-канал</span></b></div><div class="zone"><b>Воронки и <span class="nw">лид-магниты</span></b></div><div class="zone"><b>Уроки курса</b></div><div class="zone"><b>Техника</b><span>сервер, боты, скрипты</span></div></div>
+<div class="lvl found gen2"><b>Общая страница</b><span>голос, безопасность, формат ответа</span></div>
+<p class="hand">агент читает свою задачу и общую страницу, остальное не трогает</p></div>
+</div></section>
+
+<section class="block"><h2>Что получилось</h2>
+<div class="chart"><div class="legend"><i class="was"></i>Было <i class="now"></i>Стало</div><div class="row"><div class="rn">Корневой <code>CLAUDE.md</code></div><div class="line"><div class="bar was" style="width:19.6%"></div><span class="val">20 КБ</span></div><div class="line"><div class="bar now" style="width:max(7.8%,8px)"></div><span class="val nowt">8 КБ</span></div></div><div class="row"><div class="rn">Старт агента рилсов, до первого действия</div><div class="line"><div class="bar was" style="width:68.0%"></div><span class="val">около 70 КБ</span></div><div class="line"><div class="bar now" style="width:max(23.3%,8px)"></div><span class="val nowt">24 КБ</span></div></div></div>
+<p>Это в 3 раза меньше правил на старте. Размеры я замерил 14 ноября, старт проверил на четырёх свежих сессиях: три в Claude Code, одна в Codex. Ни одна не залезла в чужую задачу.</p>
+<p>Про лимиты: расход у меня ощутимо уменьшился. Это моё наблюдение. А замерил я то, что можно замерить точно: сколько агент прочитал до начала работы.</p></section>
+
+<section class="block"><h2>Как сделать у себя</h2>
+<ol class="steps">
+<li><div class="sn">1</div><div><h3>Выпишите задачи, которые повторяете</h3><p>Не папки, а именно задачи: «пишу посты», «монтирую ролики», «собираю воронки». Хватит 4-8.</p></div></li>
+<li><div class="sn">2</div><div><h3>Под каждую задачу заведите один документ</h3><p>Всё про неё в одном месте: цель, порядок шагов, где лежит важное. Если правило нужно всем задачам, оно идёт на общую страницу, а не копируется.</p></div></li>
+<li><div class="sn">3</div><div><h3>В <code>CLAUDE.md</code> оставьте развилку</h3><p>«Задача про X - прочитай документ Y». Старые длинные файлы в папках замените короткой пометкой «см. документ такой-то», иначе агент подтянет их по-старому.</p></div></li></ol>
+<p>Первый раз не режьте вслепую. Сначала пусть агент только прочитает всё и выпишет, что где лежит, и только потом предлагает, как разложить. Один совет из моих набитых шишек: проверьте результат новой сессией, обычным запросом, и посмотрите, что агент открыл.</p>
+<p>Или отдайте всё это агенту. Ниже промпт, который проведёт эту работу по шагам и будет спрашивать ваше «да» на ключевых шагах.</p></section>
+
+<section class="block prompt" id="prompt"><h2>Промпт</h2>
+<p>Ниже готовый промпт. Вставляете его в Claude Code или Codex, запущенный в корне вашей рабочей папки. Агент сам делает опись, предлагает задачи, спрашивает ваше «да», прежде чем переносить правила, и всё старое сначала кладёт копией в архив. В промпте задача называется «зоной», её документ - «входом», а общая страница - «фундаментом». Ничего не удаляет.</p>
+<div class="pbar"><button type="button" id="copy" class="cta2">Скопировать промпт</button><span id="status" role="status" aria-live="polite"></span></div>
+<pre id="ptext" class="ptext" tabindex="0"># Промпт: разрезать воркспейс агента на зоны
+
+Запускать в Claude Code или Codex из корня воркспейса. Копировать всё, что ниже линии.
+
+---
+
+Ты проводишь рефакторинг правил в этом воркспейсе: агент на старте должен читать только правила своей задачи, а не всё подряд. Работай по этапам, не перескакивай. После каждого этапа коротко отчитайся: что сделал, сколько КБ, что дальше. Не удаляй ничего: всё старое уходит в папку `_Архив/_на-снос-&lt;сегодняшняя дата&gt;/` с тем же именем и пометкой, откуда файл. Каждый файл сначала копируешь в архив и только потом переписываешь. Если воркспейс под git - перед этапом 3 предложи пользователю сделать коммит.
+
+## Этап 0. Замер (только чтение)
+1. Найди все файлы правил: `CLAUDE.md`, `AGENTS.md`, вложенные `CLAUDE.md` и `AGENTS.md` в папках, файлы правил, описания скиллов, хуки, которые добавляют текст в контекст.
+2. Выведи таблицу: файл, размер в КБ, строк. Сумму по корню и по каждой вложенной цепочке.
+3. Выясни, что из этого реально грузится на старте сессии, а что подтягивается при работе в папке. Claude Code подгружает вложенные `CLAUDE.md` при чтении файла в папке. Codex стартует с корня. Если не уверен, так и напиши.
+
+## Этап 1. Опись правил (только чтение)
+Пройди все эти файлы и выпиши каждое правило отдельной строкой: файл и строка, суть, дата или источник, где ещё повторено. Отметь противоречия (одно и то же решено по-разному) и дубли. Сохрани опись в `рефакторинг/опись.md`. Ничего не правь.
+
+## Этап 2. Предложение зон (стоп: нужно «да» пользователя)
+Предложи 4-8 зон по тому, как пользователь реально работает: задача, папки, команды агентов. Для каждой зоны: название, какие задачи, какая папка, чья она. Отдельно предложи «фундамент»: правила, которые нужны всем зонам. Покажи пользователю и остановись. Продолжай только после «да» или правок.
+
+## Этап 3. Фундамент (не больше 8 КБ)
+Создай `.claude/правила/фундамент.md` (или другой путь, привычный в этом воркспейсе). Внутрь: кто мы и аудитории, куда ведём, голос и запреты, безопасность и границы, формат ответа пользователю. Правило одного места: каждое правило живёт в одном файле, в остальных только ссылка. Новое правило пишется с отметками: охват (зона, несколько зон, фундамент) и статус (проба, постоянное). Если не влезло в 8 КБ, вынеси детали во входы зон и оставь ссылку.
+
+## Этап 4. Корень как оглавление (не больше 8 КБ)
+Сначала покажи пользователю, что из корня куда переедет (фундамент, вход зоны, архив), и дождись «да». Затем скопируй старый корень в архив и перепиши корневой `CLAUDE.md`:
+- как читать: сначала фундамент, потом вход своей зоны, чужие входы не открывать;
+- таблица «задача про X, вход Y, команда Z» по всем зонам;
+- безопасность и совместная работа сжато, без потери правил;
+- модели и роли агентов по умолчанию.
+`AGENTS.md` оставь символической ссылкой на `CLAUDE.md` (для Codex), не заменяй файлом. Если в воркспейсе есть общие навыки и их папка для Codex, проверь, что ссылки целы.
+
+## Этап 5. Входы зон (каждый не больше 8 КБ)
+В каждой зоне создай `_ВХОД.md`: цель и связка с соседями; команда и роли; как работаем (порядок шагов); где канон (ссылки на файлы, не копии); открытые вопросы. В конце обязательный раздел «Карточка для соседей» на 10-15 строк: что принимаю, что отдаю, чего не делаю, где канон. На стыке зон агент читает карточку соседа, а не его вход.
+Большие операционные файлы зоны (больше 8 КБ) разбей по разделам или пометь «читать по разделам, целиком не открывать».
+
+## Этап 6. Вложенные CLAUDE.md в заглушки
+Покажи список вложенных `CLAUDE.md` и куда уйдёт их содержимое, дождись «да». Затем скопируй каждый в архив и замени заглушкой до 1 КБ: «вход зоны: `_ВХОД.md`; фундамент: путь; корень: путь». Не переименовывай эти файлы и не удаляй, иначе сломаются ссылки. Вложенный `AGENTS.md`, если это ссылка на `CLAUDE.md`, не трогай. Содержимое разнеси по фундаменту, входам зон или справочникам. Заглушки обязательны: иначе Claude Code при чтении любого файла в папке подгрузит старую простыню.
+
+## Этап 7. Хуки и подсказки на старте
+Если есть хуки или скрипты, которые на каждое сообщение добавляют в контекст подсказки по словам или служебные очереди, составь список и предложи сократить. Не меняй хуки без «да» пользователя.
+
+## Этап 8. Проверка дублей
+Найди правила, повторённые в нескольких файлах. Для каждого: оставь канон в одном месте, в остальных замени на ссылку. Сохрани отчёт в `рефакторинг/дубли.md`.
+
+## Этап 9. Тест свежими сессиями
+1. Выбери по одной обычной задаче на 3-4 зоны, плюс одну на стыке зон. Формулируй как обычный запрос, без слов «тест», «проверка», «ничего не делай».
+2. Для каждой запусти новую сессию без этого контекста (и в Claude Code, и в Codex, если пользуешься обоими). Попроси выполнить задачу. Если сам запустить сессию не можешь - выдай пользователю список задач и попроси открыть их в новых окнах и принести журналы или ответы «какие файлы ты прочитал»; без этого цифры теста не пиши.
+3. По журналу сессии замерь: какие файлы агент открыл, сколько КБ прочитал до первого действия, зашёл ли он во вход чужой зоны, прочёл ли фундамент.
+4. Сохрани таблицу в `рефакторинг/тест.md`: сессия, задача, что открыл, КБ до первого действия, чужие зоны (да/нет), вывод.
+5. Сравни с этапом 0: КБ на старте до и после. Если агент открыл чужую зону или не прочёл фундамент, поправь корень или вход и повтори этот тест.
+
+## Итог
+Выдай пользователю одну страницу: КБ до и после по корню, вложенным файлам и старту типичной задачи; сколько правил в описи, сколько дублей и противоречий убрано; результат теста; что осталось (хвосты, хуки, длинные операционные файлы); что лежит в архиве.
+
+Правила работы: не придумывай цифры, замеряй. Не удаляй, только архив. Спрашивай «да» на этапах 2, 4, 6 и 7. Пиши по-русски, коротко, дефисом, без длинного тире.
+</pre>
+<button type="button" id="toggle" class="tgl">Развернуть весь промпт</button>
+<textarea id="pfull" class="sr" readonly aria-hidden="true" tabindex="-1"># Промпт: разрезать воркспейс агента на зоны
+
+Запускать в Claude Code или Codex из корня воркспейса. Копировать всё, что ниже линии.
+
+---
+
+Ты проводишь рефакторинг правил в этом воркспейсе: агент на старте должен читать только правила своей задачи, а не всё подряд. Работай по этапам, не перескакивай. После каждого этапа коротко отчитайся: что сделал, сколько КБ, что дальше. Не удаляй ничего: всё старое уходит в папку `_Архив/_на-снос-&lt;сегодняшняя дата&gt;/` с тем же именем и пометкой, откуда файл. Каждый файл сначала копируешь в архив и только потом переписываешь. Если воркспейс под git - перед этапом 3 предложи пользователю сделать коммит.
+
+## Этап 0. Замер (только чтение)
+1. Найди все файлы правил: `CLAUDE.md`, `AGENTS.md`, вложенные `CLAUDE.md` и `AGENTS.md` в папках, файлы правил, описания скиллов, хуки, которые добавляют текст в контекст.
+2. Выведи таблицу: файл, размер в КБ, строк. Сумму по корню и по каждой вложенной цепочке.
+3. Выясни, что из этого реально грузится на старте сессии, а что подтягивается при работе в папке. Claude Code подгружает вложенные `CLAUDE.md` при чтении файла в папке. Codex стартует с корня. Если не уверен, так и напиши.
+
+## Этап 1. Опись правил (только чтение)
+Пройди все эти файлы и выпиши каждое правило отдельной строкой: файл и строка, суть, дата или источник, где ещё повторено. Отметь противоречия (одно и то же решено по-разному) и дубли. Сохрани опись в `рефакторинг/опись.md`. Ничего не правь.
+
+## Этап 2. Предложение зон (стоп: нужно «да» пользователя)
+Предложи 4-8 зон по тому, как пользователь реально работает: задача, папки, команды агентов. Для каждой зоны: название, какие задачи, какая папка, чья она. Отдельно предложи «фундамент»: правила, которые нужны всем зонам. Покажи пользователю и остановись. Продолжай только после «да» или правок.
+
+## Этап 3. Фундамент (не больше 8 КБ)
+Создай `.claude/правила/фундамент.md` (или другой путь, привычный в этом воркспейсе). Внутрь: кто мы и аудитории, куда ведём, голос и запреты, безопасность и границы, формат ответа пользователю. Правило одного места: каждое правило живёт в одном файле, в остальных только ссылка. Новое правило пишется с отметками: охват (зона, несколько зон, фундамент) и статус (проба, постоянное). Если не влезло в 8 КБ, вынеси детали во входы зон и оставь ссылку.
+
+## Этап 4. Корень как оглавление (не больше 8 КБ)
+Сначала покажи пользователю, что из корня куда переедет (фундамент, вход зоны, архив), и дождись «да». Затем скопируй старый корень в архив и перепиши корневой `CLAUDE.md`:
+- как читать: сначала фундамент, потом вход своей зоны, чужие входы не открывать;
+- таблица «задача про X, вход Y, команда Z» по всем зонам;
+- безопасность и совместная работа сжато, без потери правил;
+- модели и роли агентов по умолчанию.
+`AGENTS.md` оставь символической ссылкой на `CLAUDE.md` (для Codex), не заменяй файлом. Если в воркспейсе есть общие навыки и их папка для Codex, проверь, что ссылки целы.
+
+## Этап 5. Входы зон (каждый не больше 8 КБ)
+В каждой зоне создай `_ВХОД.md`: цель и связка с соседями; команда и роли; как работаем (порядок шагов); где канон (ссылки на файлы, не копии); открытые вопросы. В конце обязательный раздел «Карточка для соседей» на 10-15 строк: что принимаю, что отдаю, чего не делаю, где канон. На стыке зон агент читает карточку соседа, а не его вход.
+Большие операционные файлы зоны (больше 8 КБ) разбей по разделам или пометь «читать по разделам, целиком не открывать».
+
+## Этап 6. Вложенные CLAUDE.md в заглушки
+Покажи список вложенных `CLAUDE.md` и куда уйдёт их содержимое, дождись «да». Затем скопируй каждый в архив и замени заглушкой до 1 КБ: «вход зоны: `_ВХОД.md`; фундамент: путь; корень: путь». Не переименовывай эти файлы и не удаляй, иначе сломаются ссылки. Вложенный `AGENTS.md`, если это ссылка на `CLAUDE.md`, не трогай. Содержимое разнеси по фундаменту, входам зон или справочникам. Заглушки обязательны: иначе Claude Code при чтении любого файла в папке подгрузит старую простыню.
+
+## Этап 7. Хуки и подсказки на старте
+Если есть хуки или скрипты, которые на каждое сообщение добавляют в контекст подсказки по словам или служебные очереди, составь список и предложи сократить. Не меняй хуки без «да» пользователя.
+
+## Этап 8. Проверка дублей
+Найди правила, повторённые в нескольких файлах. Для каждого: оставь канон в одном месте, в остальных замени на ссылку. Сохрани отчёт в `рефакторинг/дубли.md`.
+
+## Этап 9. Тест свежими сессиями
+1. Выбери по одной обычной задаче на 3-4 зоны, плюс одну на стыке зон. Формулируй как обычный запрос, без слов «тест», «проверка», «ничего не делай».
+2. Для каждой запусти новую сессию без этого контекста (и в Claude Code, и в Codex, если пользуешься обоими). Попроси выполнить задачу. Если сам запустить сессию не можешь - выдай пользователю список задач и попроси открыть их в новых окнах и принести журналы или ответы «какие файлы ты прочитал»; без этого цифры теста не пиши.
+3. По журналу сессии замерь: какие файлы агент открыл, сколько КБ прочитал до первого действия, зашёл ли он во вход чужой зоны, прочёл ли фундамент.
+4. Сохрани таблицу в `рефакторинг/тест.md`: сессия, задача, что открыл, КБ до первого действия, чужие зоны (да/нет), вывод.
+5. Сравни с этапом 0: КБ на старте до и после. Если агент открыл чужую зону или не прочёл фундамент, поправь корень или вход и повтори этот тест.
+
+## Итог
+Выдай пользователю одну страницу: КБ до и после по корню, вложенным файлам и старту типичной задачи; сколько правил в описи, сколько дублей и противоречий убрано; результат теста; что осталось (хвосты, хуки, длинные операционные файлы); что лежит в архиве.
+
+Правила работы: не придумывай цифры, замеряй. Не удаляй, только архив. Спрашивай «да» на этапах 2, 4, 6 и 7. Пиши по-русски, коротко, дефисом, без длинного тире.
+</textarea>
+<p>Три правила работы с ним:</p>
+<ul class="three"><li>Дайте агенту прочитать, а не переписать. Первый шаг только чтение.</li><li>Зоны утверждаете вы. Агент предлагает, вы говорите «да» или правите.</li><li>Тест в конце обязателен. Без него вы не знаете, получилось ли.</li></ul></section>
+
+<section class="block"><h2>Что дальше</h2>
+<p>В <span class="nw">Telegram-канал</span>е пишу, как ставлю ИИ-агентов себе и в бизнес: что работает, что ломается и как это чинить. Подписывайтесь: <b>@andre_iiiiiii</b></p>
+<a class="cta" href="https://t.me/andre_iiiiiii" target="_blank" rel="noopener"><span class="nw">Telegram-канал</span> @andre_iiiiiii →</a></section>
+</div><script>(function(){
+var pre=document.getElementById('ptext'),ta=document.getElementById('pfull'),st=document.getElementById('status'),tg=document.getElementById('toggle');
+function ok(m){st.textContent=m;setTimeout(function(){st.textContent=''},3500)}
+function fallback(){
+  ta.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';
+  ta.removeAttribute('aria-hidden');ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+  var done=false;try{done=document.execCommand('copy')}catch(e){}
+  ta.setAttribute('aria-hidden','true');ta.style.cssText='';ta.blur();
+  if(done){ok('Скопировано')}else{
+    var r=document.createRange();r.selectNodeContents(pre);var s=getSelection();s.removeAllRanges();s.addRange(r);
+    pre.classList.add('open');tg.textContent='Свернуть промпт';ok('Текст выделен, нажмите Ctrl/Cmd+C')}
+}
+document.getElementById('copy').addEventListener('click',function(){
+  var t=ta.value;
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(function(){ok('Скопировано')},fallback)}else{fallback()}
+});
+tg.addEventListener('click',function(){var o=pre.classList.toggle('open');tg.textContent=o?'Свернуть промпт':'Развернуть весь промпт'});
+})();
+</script></body></html>
